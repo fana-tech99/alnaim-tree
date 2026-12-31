@@ -13,8 +13,9 @@ const descs=n=>count(n,'اسم واحد','اسمان','أسماء','اسمًا')
 
 /* هوية كل جيل: لون التعبئة ولون الإطار */
 const GEN=[0,['#fbeecb','#b3261e'],['#fbeecb','#c4551a'],['#fbeecb','#d08317'],['#fbeecb','#9b7a1f'],['#ffffff','#0f7f78'],['#ffffff','#5c8f1f'],
- ['#faa431','#6b2f0a'],['#fccb14','#5f4a08'],['#bddb8a','#2e5a1a'],['#e1d18b','#5f5120'],['#e1b869','#6b4412'],['#f9f199','#6a6212'],
- ['#bfe6e2','#1d6863'],['#f7cdb9','#8a3f22'],['#cfd9f4','#34508c'],['#ead2ea','#743f76'],['#d6e6d0','#3d6b46'],['#f4d6d6','#7c2f3a']];
+ ['#faa431','#6b2f0a'],['#fccb14','#5f4a08'],['#bddb8a','#2e5a1a'],['#e1d18b','#5f5120'],['#e1b869','#9a5f14'],['#f9f199','#b89200'],
+ ['#bfe6e2','#0f8f86'],['#f7cdb9','#dc6430'],['#cfd9f4','#3d72d8'],['#ead2ea','#a64bb0'],['#f9cfd6','#cc2f50'],['#d5ead0','#3d8a3f']];
+const shade=h=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*.55).toString(16).padStart(2,'0')).join('');
 const gc=g=>GEN[g]||GEN[13+(g%6)];
 const BRANCH={b22:'المحمد',b24:'العبدالرحمن',b23:'العبدالله',b21:'الحسين'};
 let BIO={};
@@ -154,9 +155,9 @@ function label(c,p,rx,ry){const base=FONT[p.g]||8,big=p.base&&p.g<=10;let L=[p.n
 function drawPerson(c,p,s,text){
  if(isLeaf(p)){const a=p.a*Math.PI/180,C=Math.cos(a),S=Math.sin(a);c.save();c.translate(p.x-C*LEAF/2*(p.k||1),p.y-S*LEAF/2*(p.k||1));c.rotate(a);if(p.k&&p.k<1)c.scale(p.k,p.k);
   const v=LP[(p.id.charCodeAt(p.id.length-1))%3];c.fillStyle=s<.8?'#3d8a29':lg;c.fill(v);
-  if(s>1.1){c.strokeStyle='#1c4c13';c.lineWidth=.45;c.stroke(v);c.strokeStyle='#a9d67d';c.globalAlpha=.42;c.lineWidth=.35;c.stroke(VEIN);c.globalAlpha=1}
-  if(text){const fs=Math.min((FONT[p.g]||8.2)*1.02,16.2/widthOf(c,p.n));c.translate(10.2,0);if(C<-.02)c.rotate(Math.PI);c.font=face(fs);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(p.n,0,fs*.05);if(C<-.02)c.rotate(-Math.PI);c.translate(-10.2,0)}
-  c.beginPath();c.arc(.4,0,1.5,0,7);c.fillStyle=gc(p.g)[0];c.fill();if(s>1.1){c.strokeStyle=gc(p.g)[1];c.lineWidth=.5;c.stroke()}
+  c.strokeStyle=gc(p.g)[1];c.lineWidth=s<.8?.9:1.5;c.lineJoin='round';c.stroke(v);
+  if(s>1.1){c.strokeStyle='#a9d67d';c.globalAlpha=.42;c.lineWidth=.35;c.stroke(VEIN);c.globalAlpha=1}
+  if(text){const fs=Math.min((FONT[p.g]||8.2)*1.02,15.6/widthOf(c,p.n));c.translate(10.2,0);if(C<-.02)c.rotate(Math.PI);c.font=face(fs);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(p.n,0,fs*.05);if(C<-.02)c.rotate(-Math.PI);c.translate(-10.2,0)}
   c.restore()}
  else{const[rx,ry]=size(p);if(rx*s<3){c.beginPath();c.arc(p.x,p.y,rx,0,7);c.fillStyle=gc(p.g)[0];c.fill()}else medal(c,p,rx,ry);if(text)label(c,p,rx,ry)}
  if(photoOf(p)){const[rx]=isLeaf(p)?[9]:size(p),r=Math.max(4.5,rx*.42),x=p.x+rx*.72,y=p.y-rx*.72,im=photo(photoOf(p));c.save();c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#e6b64c';c.fill();
@@ -281,8 +282,15 @@ function openSheet(m,html){const was=sheet.hidden;mode=m;sheet.innerHTML=`<butto
 function closeSheet(){sheet.hidden=true;mode='';sel=null;if(!HL?.gen)HL=null;redraw()}
 const btnP=p=>`<button data-go="${p.id}">${p.t?'<em class="sh">الشيخ</em> ':''}${esc(p.n)}</button>`;
 const dot=g=>`<i class="gd" style="background:${gc(g)[0]};border-color:${gc(g)[1]}"></i>`;
+const KINDS={uncles:['أعمامه',n=>count(n,'عمّ واحد','عمّان','أعمام','عمًّا')],bros:['إخوته',n=>count(n,'أخ واحد','أخوان','إخوة','أخًا')],sons:['أبناؤه',sons]};
+function group(p,k){const f=P.get(p.p),g=f&&P.get(f.p);return k==='uncles'?(g?g.kids.filter(x=>x!==f):[]):k==='bros'?(f?f.kids.filter(x=>x!==p):[]):p.kids}
+function section(p,k){const l=group(p,k),on=HL?.group===k;return l.length?`<div class="sec"><h3>${KINDS[k][0]} <small>${KINDS[k][1](l.length)}</small></h3><button class="btn mark" data-mark="${k}" aria-pressed="${on}">${on?'إلغاء التحديد':'حدّدهم على الشجرة'}</button></div><div class="chips">${l.map(btnP).join('')}</div>`:''}
+/* يبرز الأعمام أو الإخوة أو الأبناء على الشجرة، مع الأصل الذي يجمعهم */
+function markGroup(p,k){const off=HL?.group===k;if(tab!=='tree')setTab('tree');if(off)HL=null;else{const l=group(p,k),f=P.get(p.p),me=k==='uncles'?[f,p]:k==='bros'?[p]:[],top=k==='sons'?p:k==='bros'?f:P.get(f.p);
+  HL={group:k,big:true,ids:[...l,...me,top].map(x=>x.id),paths:[...l.map(x=>[line(x),CB]),...me.map(x=>[line(x),CA])]};fitHL()}
+ for(const b of sheet.querySelectorAll('[data-mark]')){const on=HL?.group===b.dataset.mark;b.setAttribute('aria-pressed',String(on));b.textContent=on?'إلغاء التحديد':'حدّدهم على الشجرة'}pressed();redraw()}
 function showPerson(id){const p=P.get(id);if(!p)return;const f=P.get(p.p),o=p.o,ph=photoOf(p),bio=bioOf(p);
- const bro=f?f.kids.filter(k=>k!==p):[];let me='';const M=ME&&P.get(ME);
+ let me='';const M=ME&&P.get(ME);
  if(M&&M!==p){const k=kinship(p,M);me=`<p class="me">صلته بك: ${esc(rel(k.a,k.b))}.${k.a&&k.b?` يلتقي نسبكما عند ${esc(titled(k.C))}.`:''} <button class="link" style="color:inherit" data-do="kinme">التفاصيل</button></p>`}
  const facts=[['الولادة',o.birth],['الوفاة',o.death],['المدينة',o.city],['العمل أو التخصص',o.work],['ورد في',p.doc?`وثيقة عام ${ar(p.doc)}هـ`:'']].filter(x=>x[1]);
  openSheet('person',`<div class="face" style="background:${gc(p.g)[0]};border-color:${gc(p.g)[1]}">${ph?`<img src="${ph}" alt="صورة ${esc(p.n)}">`:esc(p.n.replace(/^عبدال/,'').slice(0,1))}</div>
@@ -293,12 +301,12 @@ function showPerson(id){const p=P.get(id);if(!p)return;const f=P.get(p.p),o=p.o,
  ${!ph&&!facts.length&&!bio?`<p class="note">لم تُضف صورة أو بيانات لهذا الاسم بعد.</p>`:''}
  <div class="acts"><button class="btn" data-do="kin">صلته بشخص آخر</button><button class="btn" data-do="seekids">فرعه</button>${tab==='tree'?'':'<button class="btn" data-do="locate">موضعه في الشجرة</button>'}<button class="btn" data-do="copy">نسخ النسب</button><button class="btn" data-do="me">${ME===p.id?'إلغاء «هذا أنا»':'هذا أنا'}</button></div>
  ${f?`<h3>الأب</h3><div class="chips">${btnP(f)}</div>`:''}
- <h3>${p.kids.length?sons(p.kids.length):'الأبناء'}</h3><div class="chips">${p.kids.map(btnP).join('')||'<span class="note">لا أبناء مسجّلين.</span>'}</div>
- ${bro.length?`<h3>${bro.length===1?'أخوه':'إخوته'}</h3><div class="chips">${bro.map(btnP).join('')}</div>`:''}
+ ${section(p,'uncles')}${section(p,'bros')}${section(p,'sons')||'<h3>أبناؤه</h3><p class="note" style="margin:0">لا أبناء مسجّلين.</p>'}
  <h3>${canEdit?'تحرير':'مشاركة'}</h3><div class="acts" style="margin-top:0">${canEdit?`<button class="btn go" data-do="add">إضافة أبناء</button><button class="btn" data-do="edit">الصورة والبيانات</button>${p.kids.length||p===ROOT?'':'<button class="btn warn" data-do="del">حذف</button>'}`:`<button class="btn go" data-do="suggest">اقتراح إضافة أو تصحيح</button>`}</div>`)}
 
 function ladder(k){const a=k.la.slice().reverse(),b=k.lb.slice().reverse(),cell=(p,c,end)=>p?btnP(p).replace('<button',`<button class="${end?'end':''}" style="--c:${c}"`):'<span></span>';let h='';
  for(let i=0;i<Math.max(a.length,b.length);i++)h+=cell(a[i],CA,i===a.length-1)+`<small>${a[i]&&b[i]?['أخوان','ابنا عمّ'][i]||'':''}</small>`+cell(b[i],CB,i===b.length-1);return h}
+function fitHL(){const b={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};for(const id of HL.ids){const p=P.get(id);b.x0=Math.min(b.x0,p.x-40);b.x1=Math.max(b.x1,p.x+40);b.y0=Math.min(b.y0,p.y-40);b.y1=Math.max(b.y1,p.y+40)}for(const[a]of HL.paths)for(const q of a){b.x0=Math.min(b.x0,q[0]-20);b.x1=Math.max(b.x1,q[0]+20);b.y0=Math.min(b.y0,q[1]-20);b.y1=Math.max(b.y1,q[1]+20)}fitBox(b)}
 function showKin(){const A=P.get(KIN.a),B=P.get(KIN.b);HL=null;
  let h=`<h2>صلة القرابة</h2><p class="note" style="margin:6px 0 0">اكتب اسمين، أو اضغط عليهما في الشجرة.</p>
  <div class="pick" style="--pc:${CA}"><input id="ka" aria-label="الشخص الأول" placeholder="الشخص الأول" autocomplete="off" value="${A?esc(chain(A,4)):''}"><div class="drop" id="kad" hidden></div></div>
@@ -311,7 +319,7 @@ function showKin(){const A=P.get(KIN.a),B=P.get(KIN.b);HL=null;
    HL={big:true,ids:[...k.la,...k.lb,k.C].map(p=>p.id),paths:[...k.la.map(p=>[line(p),CA]),...k.lb.map(p=>[line(p),CB])]}}}
  openSheet('kin',h);
  searchBox($('ka'),$('kad'),p=>go(`kin-${p.id}-${KIN.b}`));searchBox($('kb'),$('kbd'),p=>go(`kin-${KIN.a}-${p.id}`));for(const i of['ka','kb'])$(i).addEventListener('focus',e=>e.target.select());
- if(HL){const b={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};for(const id of HL.ids){const p=P.get(id);b.x0=Math.min(b.x0,p.x-40);b.x1=Math.max(b.x1,p.x+40);b.y0=Math.min(b.y0,p.y-40);b.y1=Math.max(b.y1,p.y+40)}for(const[a]of HL.paths)for(const q of a){b.x0=Math.min(b.x0,q[0]-20);b.x1=Math.max(b.x1,q[0]+20);b.y0=Math.min(b.y0,q[1]-20);b.y1=Math.max(b.y1,q[1]+20)}fitBox(b)}else if(!A&&!B)fit();else redraw()}
+ if(HL)fitHL();else if(!A&&!B)fit();else redraw()}
 
 /* ---------- النماذج ---------- */
 let canEdit=false,canWrite=null,uid=null,db=null,assets=null,dl=null,SUG=[];
@@ -357,7 +365,7 @@ let tt=0;function toast(t,act,fn){const b=$('toast');b.textContent=t;if(act){con
 function showInbox(){openSheet('inbox',`<h2>المقترحات</h2>${SUG.map((s,i)=>{const p=P.get(s.target);return`<div class="sug"><p><b>${esc(p?chain(p,4):'اسم محذوف')}</b></p>${s.names?.length?`<p>أبناء يُضافون: ${esc(s.names.join('، '))}</p>`:''}${s.note?`<p>${esc(s.note)}</p>`:''}<p class="note">من ${esc(s.from)}</p><div class="acts" style="margin-top:8px">${p&&s.names?.length?`<button class="btn go" data-do="accept" data-i="${i}">إضافة الأسماء</button>`:''}${p?`<button class="btn" data-go="${p.id}">فتح البطاقة</button>`:''}<button class="btn" data-do="done" data-i="${i}">إزالة</button></div></div>`}).join('')||'<p>لا مقترحات جديدة.</p>'}`)}
 async function dropSug(s){const r=db.doc('suggest/'+s.uid),d=await r.get();if(d.exists)await r.set({items:(d.data().items||[]).filter(x=>x.id!==s.id)})}
 
-sheet.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){go('person-'+b.dataset.go);return}const p=sel&&P.get(sel);
+sheet.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){go('person-'+b.dataset.go);return}const p=sel&&P.get(sel);if(b.dataset.mark){markGroup(p,b.dataset.mark);return}
  switch(b.dataset.do){
  case'close':if(tab==='kin')setTab('tree');closeSheet();go(tab);break;
  case'kin':KIN.a=p.id;KIN.b='';KIN.next='b';go(`kin-${p.id}-`);$('kb')?.focus();break;
@@ -387,8 +395,8 @@ $('quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('reset
 /* ---------- الأعلام والأرقام ---------- */
 function notable(){$('people').innerHTML=[...P.values()].filter(p=>p.s).sort((a,b)=>a.s-b.s).map(p=>{const u=photoOf(p);return`<button data-go="${p.id}"><span class="no" style="background:${gc(p.g)[0]};border-color:${gc(p.g)[1]}">${u?`<img src="${u}" alt="">`:ar(p.s)}</span><b>${esc(titled(p))} بن ${esc(chain(up(p,1),3))}</b><small>الجيل ${ORD[p.g]}${p.br?' · فرع '+p.br:''}</small><span class="bio" style="background:none;padding:0;margin:0">${esc(bioOf(p))}</span></button>`}).join('')}
 $('people').onclick=e=>{const b=e.target.closest('button');if(b)go('person-'+b.dataset.go)};
-function stats(){const a=[...P.values()],by=new Map,nm=new Map;for(const p of a){by.set(p.g,(by.get(p.g)||0)+1);nm.set(p.n,(nm.get(p.n)||0)+1)}const top=a.reduce((m,p)=>p.kids.length>m.kids.length?p:m,ROOT),G=Math.max(...by.keys());
- $('figs').innerHTML=[[a.length,'اسمًا في الشجرة'],[G,'جيلًا من الشيخ قاسم'],[nm.size,'اسمًا مختلفًا'],[top.kids.length,`ابنًا ل${chain(top,3)}، الأكثر أبناءً`]].map(([n,t])=>`<div><b>${ar(n)}</b>${esc(t)}</div>`).join('');
+function stats(){const a=[...P.values()],by=new Map,nm=new Map;for(const p of a){by.set(p.g,(by.get(p.g)||0)+1);nm.set(p.n,(nm.get(p.n)||0)+1)}const G=Math.max(...by.keys());
+ $('figs').innerHTML=[[a.length,'اسمًا في الشجرة'],[G,'جيلًا من الشيخ قاسم'],[nm.size,'اسمًا مختلفًا']].map(([n,t])=>`<div><b>${ar(n)}</b>${esc(t)}</div>`).join('');
  const bar=(attr,l,n,m,c)=>`<button ${attr} style="--c:${c}"><span style="display:block">${esc(l)}</span><span><u style="width:${Math.max(1,n/m*82)}%"></u>${ar(n)}</span></button>`;
  const mg=Math.max(...by.values());$('bgen').innerHTML=[...by].sort((x,y)=>x[0]-y[0]).map(([g,n])=>bar(`data-g="${g}"`,ORD[g]||ar(g),n,mg,gc(g)[1])).join('');
  const tn=[...nm].sort((x,y)=>y[1]-x[1]).slice(0,17);$('bname').innerHTML=tn.map(([t,n])=>bar(`data-n="${esc(t)}"`,t,n,tn[0][1],'var(--leaf)')).join('');
@@ -400,8 +408,8 @@ $('stats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b
 /* ---------- الأجيال ---------- */
 let GN=new Map;
 function gens(){GN=new Map;for(const p of P.values())GN.set(p.g,(GN.get(p.g)||0)+1);
- $('ggrid').innerHTML=[...GN.keys()].sort((a,b)=>a-b).map(g=>`<button data-g="${g}" style="background:${gc(g)[0]};border-color:${gc(g)[1]}" aria-label="الجيل ${ORD[g]||ar(g)}، ${descs(GN.get(g))}" title="الجيل ${ORD[g]||ar(g)}: ${descs(GN.get(g))}">${ar(g)}</button>`).join('')+'<button id="goff" data-off disabled>إلغاء</button>';pressed()}
-function pressed(){const g=HL?.gen;for(const b of $('ggrid').querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',String(g===+b.dataset.g));$('goff').disabled=!g;$('gname').textContent=g?`الجيل ${ORD[g]||ar(g)}: ${descs(GN.get(g))}`:'الأجيال'}
+ $('ggrid').innerHTML=[...GN.keys()].sort((a,b)=>a-b).map(g=>`<button data-g="${g}" style="background:${gc(g)[0]};border-color:${gc(g)[1]}" aria-label="الجيل ${ORD[g]||ar(g)}، ${descs(GN.get(g))}" title="الجيل ${ORD[g]||ar(g)}: ${descs(GN.get(g))}"><b>${ar(g)}</b><span style="background:${shade(gc(g)[1])}">${ar(GN.get(g))}</span></button>`).join('')+'<button id="goff" data-off disabled></button>';pressed()}
+function pressed(){const g=HL?.gen;for(const b of $('ggrid').querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',String(g===+b.dataset.g));$('goff').disabled=!g;$('goff').textContent=g?'إلغاء الإبراز':'تحت رقم الجيل عدد أسمائه';$('gname').textContent=g?`الجيل ${ORD[g]||ar(g)}: ${descs(GN.get(g))}`:'الأجيال'}
 function gopen(o){$('ggrid').hidden=!o;$('gtog').setAttribute('aria-expanded',String(o))}
 function genLight(g){HL=!g||HL?.gen===g?null:{gen:g,big:true,paths:[],ids:[...P.values()].filter(p=>p.g===g).map(p=>p.id)};pressed();if(HL&&tab==='tree'){if(!sheet.hidden){closeSheet();go('tree')}fit()}if(innerWidth<900)gopen(false);redraw()}
 $('ggrid').onclick=e=>{const b=e.target.closest('button');if(b)genLight('off'in b.dataset?0:+b.dataset.g)};

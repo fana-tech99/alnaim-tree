@@ -92,9 +92,9 @@ main{position:relative;overflow:hidden}
 #gtog{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;border:0;background:none;padding:4px 13px;font-weight:500;font-size:15px;white-space:nowrap}
 #gtog::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(-45deg) translate(-2px,2px);flex:none}#gtog[aria-expanded=true]::after{transform:rotate(135deg) translate(2px,-2px)}
 #ggrid{display:grid;grid-template-columns:repeat(4,44px);gap:4px;padding:0 5px 6px;justify-content:center}
-#ggrid button{height:44px;padding:0;border:2px solid var(--line);border-radius:8px;color:#1b140e;font:700 22px/1 "Markazi Text",serif}
+#ggrid button{height:52px;padding:0;border:2px solid var(--line);border-radius:9px;color:#1b140e;overflow:hidden;display:grid;grid-template-rows:1fr 19px;align-items:center}#ggrid b{font:700 21px/1 "Markazi Text",serif}#ggrid span{align-self:stretch;color:#fff;font:500 13px/19px "IBM Plex Sans Arabic",sans-serif}
 #ggrid button:hover{filter:brightness(.95)}#ggrid button[aria-pressed=true]{outline:3px solid #d8372a;outline-offset:-1px}
-#ggrid #goff{grid-column:span 3;background:none;color:inherit;font:500 14px "IBM Plex Sans Arabic";border-width:1px}#goff:disabled{opacity:.45;cursor:default}
+#ggrid #goff{grid-column:span 3;display:block;padding:0 6px;background:none;color:inherit;font:500 14px/1.35 "IBM Plex Sans Arabic";border-width:1px}#ggrid #goff:disabled{border-color:transparent;color:var(--soft);font-size:13px;cursor:default;filter:none}
 #tip{position:absolute;pointer-events:none;background:var(--band);color:var(--onband);padding:5px 12px;border-radius:9px;font:600 19px/1.35 "Markazi Text",serif;max-width:320px;z-index:5}
 .has-sheet .zoom{inset-inline-start:14px}
 </style>
@@ -160,7 +160,7 @@ em.sh{font-style:normal;color:var(--red);font-size:.78em}
  </section>
 
 <style>
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0 40px;border-block:3px solid var(--band)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:22px 0 40px;border-block:3px solid var(--band)}
 .figs div{padding:16px 12px 12px}.figs div+div{border-inline-start:1px solid var(--line)}
 .figs b{display:block;font:700 clamp(38px,5.4vw,66px)/1 "Markazi Text",serif;color:var(--leaf)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:44px clamp(24px,5vw,72px)}
@@ -169,7 +169,7 @@ em.sh{font-style:normal;color:var(--red);font-size:.78em}
 .bars span{display:flex;align-items:center;gap:9px}.bars u{display:block;height:22px;border-radius:0 0 0 0;text-decoration:none;background:var(--c,var(--leaf));border-radius:4px}
 .bars button:hover u{filter:brightness(1.12)}
 .log{list-style:none;margin:12px 0 0;padding:0}.log li{border-top:1px solid var(--line);padding:8px 0}
-@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:1fr 1fr}.figs div:nth-child(3){border-inline-start:0}.figs div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.figs div{padding-inline:10px 6px}}
 </style>
  <section class="page" id="stats" hidden><div class="wrap">
   <h2>أرقام الأسرة</h2><div class="figs" id="figs"></div>
@@ -186,6 +186,7 @@ em.sh{font-style:normal;color:var(--red);font-size:.78em}
 .face img{width:100%;height:100%;object-fit:cover}
 #sheet h2{font-size:38px;margin-top:12px}#sheet h3{font-size:23px;margin:22px 0 8px}
 .lin{font:500 20px/1.55 "Markazi Text",serif;margin:6px 0 0;color:var(--soft)}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 8px}#sheet .sec h3{margin:0}.sec small{font:400 14px "IBM Plex Sans Arabic";color:var(--soft);margin-inline-start:4px}.mark{min-height:38px;padding:4px 12px;font-size:14px;white-space:nowrap}.mark[aria-pressed=true]{background:#1f63b0;border-color:#1f63b0;color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chips button,.tag{border:1px solid var(--line);background:none;border-radius:20px;min-height:40px;padding:4px 14px;font:600 19px/1.2 "Markazi Text",serif}
 .chips button:hover{background:var(--tint)}
@@ -229,9 +230,9 @@ form small,.note{color:var(--soft);font-size:14px;font-weight:400}
 #gform .btn{background:#e6b64c;color:#24190a;border:0;min-height:50px;font-size:18px}#gform .err{color:#ffc2b3;margin:0}#gform small{color:#f6e7bf;opacity:.85}
 </style>
 <div id="gate" role="dialog" aria-modal="true" aria-label="رمز دخول الأسرة" hidden><img src="title.svg" alt="شجرة أسرة آل نعيم"><form id="gform"><label for="code">رمز دخول الأسرة</label><input id="code" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="0000-0000-0000" required><button class="btn" id="gbtn">دخول</button><p class="err" id="gerr" role="alert" hidden></p><small>يُطلب مرة واحدة على هذا الجهاز. إن لم يكن معك، فاطلبه من مشرف الشجرة.</small></form></div>
-<script src="gate.js?v=2"></script>
-<script src="config.js?v=2"></script>
-<script src="backend.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="gate.js?v=3"></script>
+<script src="config.js?v=3"></script>
+<script src="backend.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
