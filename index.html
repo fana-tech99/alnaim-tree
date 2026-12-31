@@ -8,15 +8,15 @@
 <meta property="og:title" content="شجرة أسرة آل نعيم">
 <meta property="og:description" content="ابحث عن اسمك، واعرف صلة قرابتك بأي شخص في الأسرة.">
 <link rel="icon" href="icon.svg">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Markazi+Text:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:only light;
 --bg:light-dark(#fbfaf3,#0e1d17);--panel:light-dark(#fffef9,#14271f);--ink:light-dark(#1c2a22,#eef0e2);--soft:light-dark(#57645b,#a9b8ab);
 --line:light-dark(#dcd9c6,#2b4337);--band:light-dark(#123c2c,#0a2a1e);--onband:#f6e7bf;--gold:light-dark(#a8740f,#e2b04a);--goldbg:#e6b64c;
 --red:light-dark(#ab2a1e,#ff9a86);--leaf:light-dark(#2f7a22,#86c96a);--tint:light-dark(#eef0dd,#1c3429);
 --sky1:light-dark(#e3efe6,#0b1a15);--sky2:light-dark(#fbf4e0,#173026)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
@@ -230,9 +230,9 @@ form small,.note{color:var(--soft);font-size:14px;font-weight:400}
 #gform .btn{background:#e6b64c;color:#24190a;border:0;min-height:50px;font-size:18px}#gform .err{color:#ffc2b3;margin:0}#gform small{color:#f6e7bf;opacity:.85}
 </style>
 <div id="gate" role="dialog" aria-modal="true" aria-label="رمز دخول الأسرة" hidden><img src="title.svg" alt="شجرة أسرة آل نعيم"><form id="gform"><label for="code">رمز دخول الأسرة</label><input id="code" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="0000-0000-0000" required><button class="btn" id="gbtn">دخول</button><p class="err" id="gerr" role="alert" hidden></p><small>يُطلب مرة واحدة على هذا الجهاز. إن لم يكن معك، فاطلبه من مشرف الشجرة.</small></form></div>
-<script src="gate.js?v=3"></script>
-<script src="config.js?v=3"></script>
-<script src="backend.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="gate.js?v=4"></script>
+<script src="config.js?v=4"></script>
+<script src="backend.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

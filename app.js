@@ -210,8 +210,7 @@ function fitBox(b,now,pad=30){const[l,bt]=inset(),w=W-l-pad*2,r=0,h=H-bt-pad*2-r
 const fit=now=>fitBox({x0:150,y0:300,x1:1840,y1:2745},now,8);
 function resize(){const r=$('stage').getBoundingClientRect();if(!r.width)return;const first=!W;W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2.5);cv.width=Math.round(W*D);cv.height=Math.round(H*D);if(first)fit(true);sharp=null;moved()}
 const seen=new ResizeObserver(resize);seen.observe($('stage'));
-const veil=()=>{const d=document.documentElement.dataset.theme,dark=d?d==='dark':matchMedia('(prefers-color-scheme:dark)').matches;$('stage').style.setProperty('--veil',dark?'#10221a':'#f4f3e2');redraw()};
-new MutationObserver(veil).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',veil);veil();
+$('stage').style.setProperty('--veil','#f4f3e2');
 
 /* ---------- التحريك والتكبير ---------- */
 const pts=new Map();let start=null,trav=0;
