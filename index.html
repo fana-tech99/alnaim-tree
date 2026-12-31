@@ -88,10 +88,13 @@ main{position:relative;overflow:hidden}
 .zoom{position:absolute;inset-inline-start:14px;top:14px;display:grid;gap:6px}
 .zoom button{width:44px;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-size:22px;line-height:1;padding:0}
 .zoom button:hover{background:var(--tint)}.zoom svg{width:20px;height:20px;display:block;margin:auto}
-.gens{position:absolute;inset-inline:0;bottom:0;display:flex;gap:6px;overflow-x:auto;padding:10px 14px 12px;scrollbar-width:thin;background:linear-gradient(transparent,var(--sky2) 60%)}
-.gens button{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:2px 13px 2px 15px;font-size:14px}
-.gens i{width:17px;height:17px;border-radius:50%;border:2px solid;flex:none}
-.gens button[aria-pressed=true]{background:var(--band);color:var(--onband);border-color:var(--band)}
+.gens{position:absolute;inset-inline-start:14px;bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:0 6px 22px #0002;width:min-content;min-width:190px}
+#gtog{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;border:0;background:none;padding:4px 13px;font-weight:500;font-size:15px;white-space:nowrap}
+#gtog::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(-45deg) translate(-2px,2px);flex:none}#gtog[aria-expanded=true]::after{transform:rotate(135deg) translate(2px,-2px)}
+#ggrid{display:grid;grid-template-columns:repeat(4,44px);gap:4px;padding:0 5px 6px;justify-content:center}
+#ggrid button{height:44px;padding:0;border:2px solid var(--line);border-radius:8px;color:#1b140e;font:700 22px/1 "Markazi Text",serif}
+#ggrid button:hover{filter:brightness(.95)}#ggrid button[aria-pressed=true]{outline:3px solid #d8372a;outline-offset:-1px}
+#ggrid #goff{grid-column:span 3;background:none;color:inherit;font:500 14px "IBM Plex Sans Arabic";border-width:1px}#goff:disabled{opacity:.45;cursor:default}
 #tip{position:absolute;pointer-events:none;background:var(--band);color:var(--onband);padding:5px 12px;border-radius:9px;font:600 19px/1.35 "Markazi Text",serif;max-width:320px;z-index:5}
 .has-sheet .zoom{inset-inline-start:14px}
 </style>
@@ -104,7 +107,7 @@ main{position:relative;overflow:hidden}
    <button id="zfit" aria-label="الشجرة كاملة"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button>
    <button id="zpng" aria-label="تنزيل صورة الشجرة" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v11M5 9l5 5 5-5M3 18h14"/></svg></button>
   </div>
-  <div class="gens" id="gens" aria-label="إبراز جيل"></div>
+  <div class="gens" id="gens"><button id="gtog" aria-expanded="true" aria-controls="ggrid"><span id="gname">الأجيال</span></button><div id="ggrid" role="group" aria-label="إبراز جيل"></div></div>
   <div id="tip" hidden></div>
  </div>
 
@@ -200,12 +203,12 @@ form small,.note{color:var(--soft);font-size:14px;font-weight:400}
 .ans{font:700 31px/1.25 "Markazi Text",serif;margin:18px 0 4px}
 .meet{background:var(--band);color:var(--onband);border-radius:14px;padding:12px 16px;margin-top:14px;width:100%;text-align:center;border:0;display:block}
 .meet b{display:block;font:700 27px/1.2 "Markazi Text",serif}.meet small{font-size:14px;line-height:1.5;display:block}
-.ladder{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:0}
-.ladder div{display:flex;flex-direction:column;align-items:center}
-.ladder div::before{content:"";width:3px;height:16px;background:var(--c)}
-.ladder button{width:100%;border:2px solid var(--c);background:none;border-radius:10px;padding:5px 6px;font:600 20px/1.2 "Markazi Text",serif;min-height:42px}
-.ladder button+button{margin-top:13px;position:relative}.ladder button+button::before{content:"";position:absolute;top:-15px;inset-inline-start:calc(50% - 1.5px);width:3px;height:13px;background:var(--c)}
-.ladder button:last-child{background:var(--c);color:#fff}.ladder button:last-child em{color:inherit}
+.is{margin:8px 0 0;border:1px solid var(--line);border-radius:12px;padding:9px 14px;line-height:1.5}.is span{color:var(--c);font-weight:600}.is b{font:700 23px/1.35 "Markazi Text",serif}
+.ladder{display:grid;grid-template-columns:1fr 62px 1fr;gap:13px 0;align-items:center;padding-top:15px}
+.ladder button{width:100%;border:2px solid var(--c);background:none;border-radius:10px;padding:5px 6px;font:600 20px/1.2 "Markazi Text",serif;min-height:42px;position:relative}
+.ladder button::before{content:"";position:absolute;top:-17px;inset-inline-start:calc(50% - 1.5px);width:3px;height:15px;background:var(--c)}
+.ladder .end{background:var(--c);color:#fff}.ladder .end em{color:inherit}
+.ladder small{text-align:center;color:var(--soft);font-size:14px}
 #toast{position:absolute;bottom:76px;inset-inline-start:50%;transform:translateX(50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 18px;z-index:60;display:flex;gap:14px;align-items:center;max-width:92vw}
 #toast button{border:0;background:none;color:inherit;text-decoration:underline;font-weight:600;min-height:32px}
 .sug{border-top:1px solid var(--line);padding:12px 0}.sug p{margin:2px 0}
@@ -226,9 +229,9 @@ form small,.note{color:var(--soft);font-size:14px;font-weight:400}
 #gform .btn{background:#e6b64c;color:#24190a;border:0;min-height:50px;font-size:18px}#gform .err{color:#ffc2b3;margin:0}#gform small{color:#f6e7bf;opacity:.85}
 </style>
 <div id="gate" role="dialog" aria-modal="true" aria-label="رمز دخول الأسرة" hidden><img src="title.svg" alt="شجرة أسرة آل نعيم"><form id="gform"><label for="code">رمز دخول الأسرة</label><input id="code" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="0000-0000-0000" required><button class="btn" id="gbtn">دخول</button><p class="err" id="gerr" role="alert" hidden></p><small>يُطلب مرة واحدة على هذا الجهاز. إن لم يكن معك، فاطلبه من مشرف الشجرة.</small></form></div>
-<script src="gate.js"></script>
-<script src="config.js"></script>
-<script src="backend.js"></script>
-<script src="app.js"></script>
+<script src="gate.js?v=2"></script>
+<script src="config.js?v=2"></script>
+<script src="backend.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

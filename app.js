@@ -205,7 +205,7 @@ const inset=()=>$('sheet').hidden?[0,0]:narrow()?[0,H*.62]:[410,0]; // اللو�
 function fly(x,y,s,now){const[l,b]=inset();s=Math.min(9,Math.max(.12,s));const to={x:x-l/2/s,y:y+b/2/s,s},from={...V};cancelAnimationFrame(anim);
  if(now||still.matches||!W){V=to;moved();return}const t0=performance.now(),z=Math.log(to.s/from.s);
  const step=t=>{const k=Math.min(1,(t-t0)/620),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2,ss=from.s*Math.exp(z*e),u=Math.abs(z)<.02?e:(1/ss-1/from.s)/(1/to.s-1/from.s);V={s:ss,x:from.x+(to.x-from.x)*u,y:from.y+(to.y-from.y)*u};moved();if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
-function fitBox(b,now,pad=30){const[l,bt]=inset(),w=W-l-pad*2,r=tab==='tree'?56:0,h=H-bt-pad*2-r,k=Math.min(w/(b.x1-b.x0),h/(b.y1-b.y0),3.2);fly((b.x0+b.x1)/2,(b.y0+b.y1)/2+r/2/k,k,now)}
+function fitBox(b,now,pad=30){const[l,bt]=inset(),w=W-l-pad*2,r=0,h=H-bt-pad*2-r,k=Math.min(w/(b.x1-b.x0),h/(b.y1-b.y0),3.2);fly((b.x0+b.x1)/2,(b.y0+b.y1)/2+r/2/k,k,now)}
 const fit=now=>fitBox({x0:150,y0:300,x1:1840,y1:2745},now,8);
 function resize(){const r=$('stage').getBoundingClientRect();if(!r.width)return;const first=!W;W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2.5);cv.width=Math.round(W*D);cv.height=Math.round(H*D);if(first)fit(true);sharp=null;moved()}
 const seen=new ResizeObserver(resize);seen.observe($('stage'));
@@ -228,26 +228,31 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*(e.
 cv.addEventListener('keydown',e=>{const k=e.key,m=90/V.s;if(k==='+'||k==='=')zoomAt(1.4);else if(k==='-')zoomAt(1/1.4);else if(k==='0')fit();else if(k==='ArrowLeft')V.x-=m;else if(k==='ArrowRight')V.x+=m;else if(k==='ArrowUp')V.y-=m;else if(k==='ArrowDown')V.y+=m;else return;e.preventDefault();moved()});
 $('zin').onclick=()=>zoomAt(1.6);$('zout').onclick=()=>zoomAt(1/1.6);$('zfit').onclick=()=>fit();
 function tip(p,q){const t=$('tip');if(!p){t.hidden=true;return}t.textContent=(p.t?'الشيخ ':'')+chain(p,4)+(p.s?' — '+bioOf(p).slice(0,90):'');t.hidden=false;const w=t.offsetWidth;t.style.left=Math.max(6,Math.min(W-w-6,q[0]-w/2))+'px';t.style.top=(q[1]>90?q[1]-t.offsetHeight-16:q[1]+22)+'px'}
-function pickOnTree(p){if(tab==='kin'){KIN[KIN.next]=p.id;KIN.next=KIN.next==='a'?'b':'a';go(`kin-${KIN.a}-${KIN.b}`)}else go('person-'+p.id)}
+function pickOnTree(p){if(tab==='kin'){if(KIN.a&&KIN.b){KIN.a=KIN.b='';KIN.next='a'}KIN[KIN.next]=p.id;KIN.next=KIN.next==='a'?'b':'a';go(`kin-${KIN.a}-${KIN.b}`)}else go('person-'+p.id)}
 
 /* ---------- صلة القرابة ---------- */
 const ORD=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر'];
 const anc=n=>n===1?'والد':n===2?'جدّ':n===3?'والد جدّ':n===4?'جدّ جدّ':`الجد ${ORD[n-1]||ar(n-1)} ل`;
 const ancSelf=n=>n===1?'والده':n===2?'جدّه':`جدّه ${ORD[n-1]||ar(n-1)}`;
-const of=(n,name)=>n>4?`${anc(n)}${name}`:`${anc(n)} ${name}`;
+const li=t=>t.startsWith('ال')?'لل'+t.slice(2):'ل'+t;
+const of=(n,name)=>n>4?`الجد ${ORD[n-1]||ar(n-1)} ${li(name)}`:`${anc(n)} ${name}`;
+const ofYou=n=>n===1?'والدك':n===2?'جدّك':n===3?'والد جدّك':n===4?'جدّ جدّك':`جدّك ${ORD[n-1]||ar(n-1)}`;
+/* صلة شخص بآخر: m خطوات من الأول إلى الجد المشترك، وn من الثاني إليه. t اسم الثاني، أو لا شيء للمخاطب */
+function rel(m,n,t){const up=k=>t?of(k,t):ofYou(k),son=k=>'ابن '.repeat(k);
+ if(!m)return up(n);
+ if(!n)return m>5?`من ذرية ${t||'ك'}`.replace('ذرية ك','ذريتك')+`، في الجيل ${ORD[m]||ar(m)} بعد${t?'ه':'ك'}`:m===1?(t?'ابن '+t:'ابنك'):son(m-1)+(t?'ابن '+t:'ابنك');
+ const s=m-1,u=n===1?(t?(s?'أخي ':'أخو ')+t:s?'أخيك':'أخوك'):n===2?(t?'عمّ '+t:'عمّك'):'عمّ '+up(n-2);
+ return s>5?`من ذرية ${u} (الجيل ${ORD[s]||ar(s)} بعد ${n===1?'الأخ':'العمّ'})`:son(s)+u}
+function relName(a,b){const[m,n]=a<b?[a,b]:[b,a];
+ if(!m)return n===1?'أب وابنه':n===2?'جدّ وحفيده':'جدّ وأحد أحفاده';
+ if(m===1)return n===1?'أخوان':n===2?'عمّ وابن أخيه':n===3?'عمّ الوالد':n===4?'عمّ الجدّ':'عمّ أحد الأجداد';
+ if(m===n)return m===2?'ابنا عمّ':m===3?'أبناء عمومة: والداهما ابنا عمّ':m===4?'أبناء عمومة: جدّاهما ابنا عمّ':'أبناء عمومة في طبقة واحدة';
+ return m===2?(n===3?'ابن عمّ الوالد':n===4?'ابن عمّ الجدّ':'ابن عمّ أحد الأجداد'):'أبناء عمومة'}
 function pair(A,B){let k=2,a,b;do{a=chain(A,k);b=chain(B,k);k++}while(a===b&&k<18);return[a,b]}
 function kinship(A,B){
  const la=[],lb=[];for(let p=A;p;p=P.get(p.p))la.push(p);for(let p=B;p;p=P.get(p.p))lb.push(p);
  const sa=new Map(la.map((p,i)=>[p.id,i]));let b=0;while(!sa.has(lb[b].id))b++;const a=sa.get(lb[b].id),C=lb[b];
- const[nA,nB]=pair(A,B);let head;
- const say=(x,y,m,n)=>{ // m<=n : x أقرب إلى الجد
-  if(m===0)return n===1?`${x} والد ${y}`:n===2?`${x} جدّ ${y}`:`${x} ${of(n,y)}`;
-  if(m===1&&n===1)return`${x} و${y} أخوان`;
-  if(m===1)return n===2?`${x} عمّ ${y}`:`${x} عمّ ${of(n-1,y)}`;
-  if(m===n)return m===2?`${x} و${y} ابنا عمّ`:m===3?`${x} و${y}: والداهما ابنا عمّ`:m===4?`${x} و${y}: جدّاهما ابنا عمّ`:`${x} و${y} من أبناء العمومة`;
-  if(m===2)return`${x} ابن عمّ ${of(n-2,y)}`;
-  return`${x} و${y} من أبناء العمومة`};
- if(A===B)head='الاسمان لشخص واحد';else head=a<=b?say(nA,nB,a,b):say(nB,nA,b,a);
+ const[nA,nB]=pair(A,B),head=A===B?'الاسمان لشخص واحد':relName(a,b);
  const notes=[];
  if(a>=2&&b>=2){const x=la[a-1],y=lb[b-1];notes.push(`${titled(x)} (${of(a-1,nA)}) و${titled(y)} (${of(b-1,nB)}) أخوان، وهما ابنا ${titled(C)}.`)}
  if(a!==b&&Math.min(a,b)>2)notes.push(a<b?`${nA} في طبقة ${of(b-a,nB)}.`:`${nB} في طبقة ${of(a-b,nA)}.`);
@@ -278,7 +283,7 @@ const btnP=p=>`<button data-go="${p.id}">${p.t?'<em class="sh">الشيخ</em> '
 const dot=g=>`<i class="gd" style="background:${gc(g)[0]};border-color:${gc(g)[1]}"></i>`;
 function showPerson(id){const p=P.get(id);if(!p)return;const f=P.get(p.p),o=p.o,ph=photoOf(p),bio=bioOf(p);
  const bro=f?f.kids.filter(k=>k!==p):[];let me='';const M=ME&&P.get(ME);
- if(M&&M!==p){const k=kinship(p,M);me=`<p class="me">${esc(k.head)}${k.a&&k.b?`، وتلتقيان عند ${esc(titled(k.C))}`:''}. <button class="link" style="color:inherit" data-do="kinme">التفاصيل</button></p>`}
+ if(M&&M!==p){const k=kinship(p,M);me=`<p class="me">صلته بك: ${esc(rel(k.a,k.b))}.${k.a&&k.b?` يلتقي نسبكما عند ${esc(titled(k.C))}.`:''} <button class="link" style="color:inherit" data-do="kinme">التفاصيل</button></p>`}
  const facts=[['الولادة',o.birth],['الوفاة',o.death],['المدينة',o.city],['العمل أو التخصص',o.work],['ورد في',p.doc?`وثيقة عام ${ar(p.doc)}هـ`:'']].filter(x=>x[1]);
  openSheet('person',`<div class="face" style="background:${gc(p.g)[0]};border-color:${gc(p.g)[1]}">${ph?`<img src="${ph}" alt="صورة ${esc(p.n)}">`:esc(p.n.replace(/^عبدال/,'').slice(0,1))}</div>
  <h2>${p.t?'<em class="sh">الشيخ</em> ':''}${esc(p.n)}</h2><p class="lin">${f?'بن '+esc(chain(f)):'بن حسين'} النعيم</p>
@@ -292,19 +297,21 @@ function showPerson(id){const p=P.get(id);if(!p)return;const f=P.get(p.p),o=p.o,
  ${bro.length?`<h3>${bro.length===1?'أخوه':'إخوته'}</h3><div class="chips">${bro.map(btnP).join('')}</div>`:''}
  <h3>${canEdit?'تحرير':'مشاركة'}</h3><div class="acts" style="margin-top:0">${canEdit?`<button class="btn go" data-do="add">إضافة أبناء</button><button class="btn" data-do="edit">الصورة والبيانات</button>${p.kids.length||p===ROOT?'':'<button class="btn warn" data-do="del">حذف</button>'}`:`<button class="btn go" data-do="suggest">اقتراح إضافة أو تصحيح</button>`}</div>`)}
 
+function ladder(k){const a=k.la.slice().reverse(),b=k.lb.slice().reverse(),cell=(p,c,end)=>p?btnP(p).replace('<button',`<button class="${end?'end':''}" style="--c:${c}"`):'<span></span>';let h='';
+ for(let i=0;i<Math.max(a.length,b.length);i++)h+=cell(a[i],CA,i===a.length-1)+`<small>${a[i]&&b[i]?['أخوان','ابنا عمّ'][i]||'':''}</small>`+cell(b[i],CB,i===b.length-1);return h}
 function showKin(){const A=P.get(KIN.a),B=P.get(KIN.b);HL=null;
  let h=`<h2>صلة القرابة</h2><p class="note" style="margin:6px 0 0">اكتب اسمين، أو اضغط عليهما في الشجرة.</p>
  <div class="pick" style="--pc:${CA}"><input id="ka" aria-label="الشخص الأول" placeholder="الشخص الأول" autocomplete="off" value="${A?esc(chain(A,4)):''}"><div class="drop" id="kad" hidden></div></div>
- <div class="pick" style="--pc:${CB}"><input id="kb" aria-label="الشخص الثاني" placeholder="الشخص الثاني" autocomplete="off" value="${B?esc(chain(B,4)):''}"><div class="drop" id="kbd" hidden></div></div>`;
+ <div class="pick" style="--pc:${CB}"><input id="kb" aria-label="الشخص الثاني" placeholder="الشخص الثاني" autocomplete="off" value="${B?esc(chain(B,4)):''}"><div class="drop" id="kbd" hidden></div></div>${A||B?'<div class="acts" style="margin-top:12px"><button class="btn" data-do="kinreset">بحث جديد</button></div>':''}`;
  let k;if(A&&B){k=kinship(A,B);
-  h+=`<p class="ans">${esc(k.head)}</p>${k.notes.map(x=>`<p style="margin:4px 0">${esc(x)}</p>`).join('')}`;
+  h+=`<p class="ans">${esc(k.head)}</p>${A===B?'':[[k.nA,k.nB,k.a,k.b,CA],[k.nB,k.nA,k.b,k.a,CB]].map(([x,y,m,n,c])=>`<p class="is" style="--c:${c}"><span>${esc(x)}</span> هو <b>${esc(rel(m,n,y))}</b></p>`).join('')}${k.notes.map(x=>`<p style="margin:4px 0">${esc(x)}</p>`).join('')}`;
   if(A!==B){h+=`<button class="meet" data-go="${k.C.id}"><small>${k.a&&k.b?'يلتقيان عند':'الأصل'}</small><b>${esc((k.C.t?'الشيخ ':'')+chain(k.C,3))}</b><small>${k.a?`${ancSelf(k.a)} للأول`.replace('ه للأول',' الأول').replace(/جدّه (.+) للأول/,'الجد $1 للأول'):'هو الأول نفسه'} · ${k.b?`${ancSelf(k.b)} للثاني`.replace('ه للثاني',' الثاني').replace(/جدّه (.+) للثاني/,'الجد $1 للثاني'):'هو الثاني نفسه'}</small></button>
-   <div class="ladder"><div style="--c:${CA}">${k.la.slice().reverse().map(btnP).join('')}</div><div style="--c:${CB}">${k.lb.slice().reverse().map(btnP).join('')}</div></div>
+   <div class="ladder">${ladder(k)}</div>
    <p class="note">درجة القرابة: ${ar(k.a+k.b)}، بعدّ الخطوات صعودًا إلى الجد المشترك ثم نزولًا.</p>`;
    HL={big:true,ids:[...k.la,...k.lb,k.C].map(p=>p.id),paths:[...k.la.map(p=>[line(p),CA]),...k.lb.map(p=>[line(p),CB])]}}}
  openSheet('kin',h);
  searchBox($('ka'),$('kad'),p=>go(`kin-${p.id}-${KIN.b}`));searchBox($('kb'),$('kbd'),p=>go(`kin-${KIN.a}-${p.id}`));for(const i of['ka','kb'])$(i).addEventListener('focus',e=>e.target.select());
- if(HL){const b={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};for(const id of HL.ids){const p=P.get(id);b.x0=Math.min(b.x0,p.x-40);b.x1=Math.max(b.x1,p.x+40);b.y0=Math.min(b.y0,p.y-40);b.y1=Math.max(b.y1,p.y+40)}for(const[a]of HL.paths)for(const q of a){b.x0=Math.min(b.x0,q[0]-20);b.x1=Math.max(b.x1,q[0]+20);b.y0=Math.min(b.y0,q[1]-20);b.y1=Math.max(b.y1,q[1]+20)}fitBox(b)}else redraw()}
+ if(HL){const b={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};for(const id of HL.ids){const p=P.get(id);b.x0=Math.min(b.x0,p.x-40);b.x1=Math.max(b.x1,p.x+40);b.y0=Math.min(b.y0,p.y-40);b.y1=Math.max(b.y1,p.y+40)}for(const[a]of HL.paths)for(const q of a){b.x0=Math.min(b.x0,q[0]-20);b.x1=Math.max(b.x1,q[0]+20);b.y0=Math.min(b.y0,q[1]-20);b.y1=Math.max(b.y1,q[1]+20)}fitBox(b)}else if(!A&&!B)fit();else redraw()}
 
 /* ---------- النماذج ---------- */
 let canEdit=false,canWrite=null,uid=null,db=null,assets=null,dl=null,SUG=[];
@@ -354,6 +361,7 @@ sheet.addEventListener('click',async e=>{const b=e.target.closest('button');if(!
  switch(b.dataset.do){
  case'close':if(tab==='kin')setTab('tree');closeSheet();go(tab);break;
  case'kin':KIN.a=p.id;KIN.b='';KIN.next='b';go(`kin-${p.id}-`);$('kb')?.focus();break;
+ case'kinreset':KIN.a=KIN.b='';KIN.next='a';go('kin');if(!narrow())$('ka').focus();break;
  case'kinme':go(`kin-${p.id}-${ME}`);break;
  case'seekids':setTab('branch');colsTo(p);if(narrow())closeSheet();break;
  case'locate':setTab('tree');flyTo(p);showPerson(p.id);break;
@@ -371,10 +379,10 @@ function colsTo(p){const a=[];for(let q=p;q;q=P.get(q.p))a.unshift(q.id);COL=a;c
 function cols(jump){const el=$('cols');COL=COL.filter(id=>P.has(id));if(!COL.length)COL=['b1'];
  const lists=[[null,[ROOT]]];for(const id of COL){const p=P.get(id);if(p.kids.length||canEdit)lists.push([p,p.kids])}
  el.innerHTML=lists.map(([f,k],i)=>`<div class="col"><p>${f?`أبناء ${esc(chain(f,2))} · ${dot(f.g+1)} الجيل ${ORD[f.g+1]||ar(f.g+1)}`:'رأس الشجرة'}</p>${k.map(p=>`<div class="row${COL[i]===p.id?' on':''}"><button class="nm" data-col="${p.id}">${`<i style="background:${gc(p.g)[0]};border-color:${gc(p.g)[1]}"></i>`}<span>${p.t?'<em class="sh">الشيخ</em> ':''}${esc(p.n)}</span>${p.d>1?`<small>ذريته ${ar(p.d-1)}</small>`:''}</button><button class="inf" data-go="${p.id}" aria-label="بطاقة ${esc(p.n)}">بطاقة</button></div>`).join('')}${f&&canEdit?`<div style="padding:12px 14px"><button class="btn" data-add="${f.id}">إضافة ابن</button></div>`:''}</div>`).join('');
- $('quick').innerHTML=Object.entries(BRANCH).filter(([id])=>P.has(id)).map(([id,n])=>`<button class="btn${COL.includes(id)?' go':''}" data-q="${id}">فرع ${n} <small>(${ar(P.get(id).d)})</small></button>`).join('');
+ $('quick').innerHTML=Object.entries(BRANCH).filter(([id])=>P.has(id)).map(([id,n])=>`<button class="btn${COL.includes(id)?' go':''}" data-q="${id}">فرع ${n} <small>(${ar(P.get(id).d)})</small></button>`).join('')+(COL.length>1?'<button class="btn" data-reset>البداية من جديد</button>':'');
  if(jump){const cs=el.querySelectorAll('.col');cs[cs.length-1]?.scrollIntoView({inline:'end',block:'nearest',behavior:still.matches?'auto':'smooth'});for(const r of el.querySelectorAll('.row.on')){const c=r.parentElement;c.scrollTop=Math.max(0,r.offsetTop-c.clientHeight/2)}}}
 $('cols').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go)go('person-'+b.dataset.go);else if(b.dataset.add){sel=b.dataset.add;showAdd(P.get(sel))}else colsTo(P.get(b.dataset.col))});
-$('quick').onclick=e=>{const b=e.target.closest('button');if(b)colsTo(P.get(b.dataset.q))};
+$('quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('reset'in b.dataset){COL=['b1'];if(!sheet.hidden){closeSheet();go('branch')}cols(true);$('cols').scrollLeft=0}else colsTo(P.get(b.dataset.q))};
 
 /* ---------- الأعلام والأرقام ---------- */
 function notable(){$('people').innerHTML=[...P.values()].filter(p=>p.s).sort((a,b)=>a.s-b.s).map(p=>{const u=photoOf(p);return`<button data-go="${p.id}"><span class="no" style="background:${gc(p.g)[0]};border-color:${gc(p.g)[1]}">${u?`<img src="${u}" alt="">`:ar(p.s)}</span><b>${esc(titled(p))} بن ${esc(chain(up(p,1),3))}</b><small>الجيل ${ORD[p.g]}${p.br?' · فرع '+p.br:''}</small><span class="bio" style="background:none;padding:0;margin:0">${esc(bioOf(p))}</span></button>`}).join('')}
@@ -390,24 +398,29 @@ function stats(){const a=[...P.values()],by=new Map,nm=new Map;for(const p of a)
 $('stats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.go)go('person-'+d.go);else if(d.g){setTab('tree');genLight(+d.g);go('tree')}else if(d.b){setTab('branch');colsTo(P.get(d.b));go('branch')}else if(d.n){$('q').value=d.n;$('q').focus();$('q').dispatchEvent(new Event('input'))}};
 
 /* ---------- الأجيال ---------- */
-function gens(){const by=new Map;for(const p of P.values())by.set(p.g,(by.get(p.g)||0)+1);$('gens').innerHTML=[...by].sort((a,b)=>a[0]-b[0]).map(([g,n])=>`<button data-g="${g}" aria-pressed="${HL?.gen===g}"><i style="background:${gc(g)[0]};border-color:${gc(g)[1]}"></i>الجيل ${ORD[g]||ar(g)} (${ar(n)})</button>`).join('')}
-function genLight(g){HL=HL?.gen===g?null:{gen:g,big:true,paths:[],ids:[...P.values()].filter(p=>p.g===g).map(p=>p.id)};for(const b of $('gens').children)b.setAttribute('aria-pressed',String(HL?.gen===+b.dataset.g));if(HL&&tab==='tree'){if(!sheet.hidden){closeSheet();go('tree')}fit()}redraw()}
-$('gens').onclick=e=>{const b=e.target.closest('button');if(b)genLight(+b.dataset.g)};
+let GN=new Map;
+function gens(){GN=new Map;for(const p of P.values())GN.set(p.g,(GN.get(p.g)||0)+1);
+ $('ggrid').innerHTML=[...GN.keys()].sort((a,b)=>a-b).map(g=>`<button data-g="${g}" style="background:${gc(g)[0]};border-color:${gc(g)[1]}" aria-label="الجيل ${ORD[g]||ar(g)}، ${descs(GN.get(g))}" title="الجيل ${ORD[g]||ar(g)}: ${descs(GN.get(g))}">${ar(g)}</button>`).join('')+'<button id="goff" data-off disabled>إلغاء</button>';pressed()}
+function pressed(){const g=HL?.gen;for(const b of $('ggrid').querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',String(g===+b.dataset.g));$('goff').disabled=!g;$('gname').textContent=g?`الجيل ${ORD[g]||ar(g)}: ${descs(GN.get(g))}`:'الأجيال'}
+function gopen(o){$('ggrid').hidden=!o;$('gtog').setAttribute('aria-expanded',String(o))}
+function genLight(g){HL=!g||HL?.gen===g?null:{gen:g,big:true,paths:[],ids:[...P.values()].filter(p=>p.g===g).map(p=>p.id)};pressed();if(HL&&tab==='tree'){if(!sheet.hidden){closeSheet();go('tree')}fit()}if(innerWidth<900)gopen(false);redraw()}
+$('ggrid').onclick=e=>{const b=e.target.closest('button');if(b)genLight('off'in b.dataset?0:+b.dataset.g)};
+$('gtog').onclick=()=>gopen($('ggrid').hidden);gopen(innerWidth>=900&&innerHeight>=640);
 
 /* ---------- التنقل ---------- */
 const PAGES={branch:'branch',notable:'notable',stats:'stats'};
 function setTab(t){const old=tab;tab=t;for(const b of document.querySelectorAll('nav button'))t===b.dataset.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
- for(const k in PAGES)$(k).hidden=k!==t;$('gens').hidden=t!=='tree';if(t!=='tree'||old==='kin'){HL=null;for(const b of $('gens').children)b.setAttribute('aria-pressed','false')}
+ for(const k in PAGES)$(k).hidden=k!==t;$('gens').hidden=t!=='tree';if(t!=='tree'||old==='kin'){HL=null;if(P.size)pressed()}
  if(t==='branch'&&old!==t)cols(false);if(t==='notable')notable();if(t==='stats')stats();redraw()}
 function flyTo(p){fly(p.x,p.y,p.g<=2?.75:p.g<=4?1.05:p.g<=6?1.6:p.g<=10?2:Math.max(2.4,Math.min(3.4,V.s)))}
 let lock='';
 function go(h){lock=h;route(h);try{if(location.hash.slice(1)!==h)location.hash=h}catch{}}
 function route(h){const m=h.match(/^person-(\w+)$/),k=h.match(/^kin-(\w*)-(\w*)$/);
  if(m&&P.has(m[1])){if(tab==='kin'){setTab('tree')}sel=m[1];const p=P.get(sel);if(HL&&!HL.gen)HL=null;showPerson(sel);if(tab==='tree')flyTo(p);else redraw();return}
- if(k||h==='kin'){if(tab!=='kin')setTab('kin');sel=null;if(k){KIN.a=k[1];KIN.b=k[2];KIN.next=KIN.a&&!KIN.b?'b':'a'}else if(!KIN.a&&!KIN.b){const f=n=>[...P.values()].find(p=>p.s===n)?.id||'';KIN.a=f(12);KIN.b=f(19)}showKin();return}
+ if(k||h==='kin'){if(tab!=='kin')setTab('kin');sel=null;if(k){KIN.a=k[1];KIN.b=k[2];KIN.next=KIN.a&&!KIN.b?'b':'a'}else{KIN.a=KIN.b='';KIN.next='a'}showKin();return}
  const t=['tree','branch','notable','stats'].includes(h)?h:'tree';if(t!==tab)setTab(t);if(!sheet.hidden)closeSheet()}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h===lock)return;lock=h;route(h||'tree')});
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.tab;go(t==='kin'&&(KIN.a||KIN.b)?`kin-${KIN.a}-${KIN.b}`:t)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden&&mode!=='form'&&!e.defaultPrevented&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName)){if(tab==='kin')setTab('tree');closeSheet();go(tab)}});
 
 /* ---------- التنزيل ---------- */
